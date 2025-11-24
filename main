@@ -1,0 +1,35 @@
+import telebot
+from telebot import types
+import random
+
+bot = telebot.TeleBot('6631473268:AAEav7KjMfvT_xAKse7pZqRLNGDMsO_Od6o')
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    markup = types.InlineKeyboardMarkup(row_width=1)
+    item = types.InlineKeyboardButton('Совет для тебя на сегодня', callback_data='question_1')
+    item2 = types.InlineKeyboardButton('Задать альтернативный вопрос', callback_data='question_2')
+    markup.add(item, item2)
+    bot.send_message(message.chat.id, f'Привет {message.from_user.first_name}', reply_markup=markup)
+
+
+council = ['Берегись физички', 'Берегись Ксюху', 'Не бойся сегодня ты будешь жить', 'Не принимай ничью помощь',
+           'Рискуй', 'Не рискуй', 'Еноты опасны, сегодня обходи их стороной', 'Поменяй ориентацию сегодня']
+yes_or_no = ['Да', 'Нет', 'Возможно', 'Задай вопрос позже, сейчас Сатурн не в Марсе', 'На такое даже отвечать смешно',
+             '...', 'НЕТ', 'Беспорно', 'Я чувствую.... я чувствую.... Да', 'Yeeeeee', 'Nooo']
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback(call):
+    if call.message:
+        if call.data == 'question_1':
+            bot.send_message(call.message.chat.id, f'<code>✉️ Твой совет на сегодня ✉️:\n----------------------------\n{random.choice(council)}</code>', parse_mode='HTML')
+        elif call.data == 'question_2':
+            bot.send_message(call.message.chat.id, '📩 Введите свой эстетик вопрос 📩:')
+
+@bot.message_handler()
+def get_user_text(message):
+    bot.send_message(message.chat.id, random.choice(yes_or_no))
+
+
+
+bot.polling(non_stop=True)
